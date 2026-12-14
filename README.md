@@ -2,7 +2,7 @@
 
 A flashcard app: make decks of cards and study them with Leitner boxes.
 
-**Live app:** LIVE_URL_PENDING
+**Live app:** https://studysprint-black.vercel.app
 
 ## Stack
 
