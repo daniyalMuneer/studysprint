@@ -21,3 +21,7 @@ Spec: `docs/studysprint/spec.md` (user stories 9–19, 39).
 - [x] A link leads back to the deck list
 - [x] No delete or edit controls (out of scope)
 - [x] `npm test`, `npm run lint` and `npm run build` pass
+
+## Comments
+
+- 2026-12-14: Resolved in `08e1d15`. An unknown or malformed deck ID shows the "Not found" page via `notFound()`. Because the app uses Cache Components, the page shell streams first, so the HTTP status is 200 with a `noindex` tag rather than 404. Accepted as the trade-off (a Proxy could return a true 404 for malformed IDs only).

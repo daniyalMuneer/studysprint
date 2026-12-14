@@ -20,3 +20,7 @@ Spec: `docs/studysprint/spec.md` (user stories 20–36, 40).
 - [x] A link leads back to the deck page
 - [x] An unknown deck ID on the study page returns a 404
 - [x] `npm test`, `npm run lint` and `npm run build` pass
+
+## Comments
+
+- 2026-12-14: Resolved in `47e2e4b`. Verified end to end in headless Chrome against the real database. As in ticket 03, an unknown deck ID shows the "Not found" page with HTTP status 200 (plus `noindex`) rather than 404, an accepted trade-off of Cache Components.

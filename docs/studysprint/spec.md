@@ -88,7 +88,7 @@ All decks are shared: anyone with the URL sees and studies the same decks. This 
 - **Database client module**: server-only. It creates the Supabase client from `SUPABASE_URL` and `SUPABASE_SECRET_KEY` and fails the build if a Client Component imports it.
 - **Server Actions** (thin; they validate, call the study rules module, then read or write the database):
   - `createDeck(name)`
-  - `addCard(deckId, front, back)`
+  - `addCard(deckId, front, back)`: `deckId` is bound on the server page (`addCard.bind(null, deck.id)`) and is checked to be a UUID; `front` and `back` come from the form data. It returns field errors with the typed input so the form keeps it.
   - `answerCard(cardId, correct)`: reads the card's current box on the server, applies `nextBox` and writes the result. The client sends only the card ID and whether the answer was correct, never a box number.
 - **Pages** (three routes):
   - Home: the deck list and the "New deck" form.
