@@ -47,7 +47,26 @@ function checkCardText(label: "Front" | "Back", text: string): string | undefine
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Deck IDs are UUIDs; anything else can't match a deck.
-export function isDeckId(id: string): boolean {
+// Deck and card IDs are UUIDs; anything else can't match a row.
+export function isUuid(id: string): boolean {
   return UUID_PATTERN.test(id);
+}
+
+export const MAX_BOX = 5;
+
+// Leitner rule: a correct answer moves the card up one box, never past box 5;
+// a wrong answer sends it back to box 1.
+export function nextBox(box: number, correct: boolean): number {
+  if (!correct) return 1;
+  return Math.min(box + 1, MAX_BOX);
+}
+
+export type StudyOrderable = { box: number; createdAt: string };
+
+// Study order: lowest box first, then oldest card first.
+// createdAt is compared as a date, not as text. Returns a new array.
+export function orderForStudy<T extends StudyOrderable>(cards: T[]): T[] {
+  return [...cards].sort(
+    (a, b) => a.box - b.box || Date.parse(a.createdAt) - Date.parse(b.createdAt),
+  );
 }

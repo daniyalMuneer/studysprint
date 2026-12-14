@@ -4,7 +4,8 @@ import { refresh } from "next/cache";
 import { db } from "@/lib/db";
 import {
   type CardErrors,
-  isDeckId,
+  isUuid,
+  nextBox,
   validateCard,
   validateDeckName,
 } from "@/lib/study-rules";
@@ -50,7 +51,7 @@ export async function addCard(
   const typedBack = textField(formData, "back");
 
   // Bound arguments come back from the client, so check the ID too.
-  if (typeof deckId !== "string" || !isDeckId(deckId)) {
+  if (typeof deckId !== "string" || !isUuid(deckId)) {
     return { formError: "This deck doesn't exist.", typedFront, typedBack };
   }
 
@@ -71,6 +72,34 @@ export async function addCard(
 
   refresh();
   return { typedFront: "", typedBack: "" };
+}
+
+export type AnswerResult = { ok: true; box: number } | { ok: false; error: string };
+
+const ANSWER_FAILED = "Could not save your answer. Please try again.";
+
+// The client sends only the card ID and whether the answer was correct,
+// never a box: the new box comes from the current box and the Leitner rule.
+// No refresh() here, so the study session's order stays fixed.
+export async function answerCard(cardId: string, correct: boolean): Promise<AnswerResult> {
+  if (typeof cardId !== "string" || !isUuid(cardId) || typeof correct !== "boolean") {
+    return { ok: false, error: ANSWER_FAILED };
+  }
+
+  const read = await db().from("cards").select("box").eq("id", cardId).maybeSingle();
+  if (read.error || !read.data) {
+    console.error("answerCard read failed:", read.error?.message ?? "card not found");
+    return { ok: false, error: ANSWER_FAILED };
+  }
+
+  const box = nextBox((read.data as { box: number }).box, correct);
+  const write = await db().from("cards").update({ box }).eq("id", cardId);
+  if (write.error) {
+    console.error("answerCard write failed:", write.error.message);
+    return { ok: false, error: ANSWER_FAILED };
+  }
+
+  return { ok: true, box };
 }
 
 function textField(formData: FormData, name: string): string {

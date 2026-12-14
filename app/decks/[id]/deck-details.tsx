@@ -1,42 +1,51 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
 import { addCard } from "@/app/actions";
-import { isDeckId } from "@/lib/study-rules";
+import { type Card, loadDeck } from "@/lib/decks";
 import { NewCardForm } from "./new-card-form";
-
-type Card = { id: string; front: string; back: string; box: number };
 
 // Reads fresh data on every request. Render inside <Suspense>.
 export async function DeckDetails({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  // A malformed ID can't match any deck, so skip the query.
-  if (!isDeckId(id)) notFound();
-
-  const [deckResult, cardsResult] = await Promise.all([
-    db().from("decks").select("id, name").eq("id", id).maybeSingle(),
-    db()
-      .from("cards")
-      .select("id, front, back, box")
-      .eq("deck_id", id)
-      .order("created_at", { ascending: true }),
-  ]);
-
-  if (deckResult.error) throw new Error(`Could not load deck: ${deckResult.error.message}`);
-  if (!deckResult.data) notFound();
-  if (cardsResult.error) throw new Error(`Could not load cards: ${cardsResult.error.message}`);
-
-  const deck = deckResult.data as { id: string; name: string };
-  const cards = (cardsResult.data ?? []) as Card[];
+  const loaded = await loadDeck(id);
+  if (!loaded) notFound();
+  const { deck, cards } = loaded;
 
   return (
     <>
-      <h1 className="text-3xl font-semibold">{deck.name}</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-3xl font-semibold">{deck.name}</h1>
+        <StudyButton deckId={deck.id} hasCards={cards.length > 0} />
+      </div>
       <NewCardForm action={addCard.bind(null, deck.id)} />
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold">Cards</h2>
         <CardList cards={cards} />
       </section>
     </>
+  );
+}
+
+function StudyButton({ deckId, hasCards }: { deckId: string; hasCards: boolean }) {
+  if (!hasCards) {
+    return (
+      <button
+        type="button"
+        disabled
+        className="rounded bg-zinc-300 px-4 py-2 text-zinc-600"
+      >
+        Add a card to start studying
+      </button>
+    );
+  }
+
+  return (
+    <Link
+      href={`/decks/${deckId}/study`}
+      className="rounded bg-zinc-900 px-4 py-2 text-white hover:bg-zinc-700"
+    >
+      Study
+    </Link>
   );
 }
 
