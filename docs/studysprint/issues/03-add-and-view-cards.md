@@ -6,18 +6,18 @@ Spec: `docs/studysprint/spec.md` (user stories 9–19, 39).
 
 **Blocked by:** 01: Create and list decks.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] `validateCard` is written test-first in Vitest:
+- [x] `validateCard` is written test-first in Vitest:
   - it trims both fields
   - an empty or spaces-only front gives exactly `Front is required`
   - an empty or spaces-only back gives `Back is required`
   - each field accepts exactly 200 characters and rejects 201 with `Front must be 200 characters or fewer` / `Back must be 200 characters or fewer`
   - errors for both fields are reported together
-- [ ] The deck page lists cards oldest first, showing front, back and box, with an empty-state message
-- [ ] The `addCard` Server Action validates on the server, inserts the card (box comes from the database default of 1) and refreshes the page
-- [ ] Validation errors show next to their fields and keep the typed input
-- [ ] An unknown or malformed deck ID returns a 404
-- [ ] A link leads back to the deck list
-- [ ] No delete or edit controls (out of scope)
-- [ ] `npm test`, `npm run lint` and `npm run build` pass
+- [x] The deck page lists cards oldest first, showing front, back and box, with an empty-state message
+- [x] The `addCard` Server Action validates on the server, inserts the card (box comes from the database default of 1) and refreshes the page
+- [x] Validation errors show next to their fields and keep the typed input
+- [x] An unknown or malformed deck ID returns a 404
+- [x] A link leads back to the deck list
+- [x] No delete or edit controls (out of scope)
+- [x] `npm test`, `npm run lint` and `npm run build` pass
